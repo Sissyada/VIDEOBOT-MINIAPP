@@ -1,0 +1,3653 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="dark light" />
+    <title>AI Studio &amp; Media</title>
+    <meta
+      name="description"
+      content="Telegram Mini App: AI Voice Cloning & TTS Studio и загрузчик видео/аудио из соцсетей."
+    />
+    <meta property="og:title" content="AI Studio & Media" />
+    <meta
+      property="og:description"
+      content="Озвучка и клонирование голоса (OmniVoice) и скачивание медиа из TikTok, YouTube, Instagram, Pinterest."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* =====================================================================
+         Telegram Theme CSS Variables + Sleek Modern Dark Fallback
+         ===================================================================== */
+      :root {
+        --bg: var(--tg-theme-bg-color, #0c0e13);
+        --surface: var(--tg-theme-secondary-bg-color, #151822);
+        --surface-elevated: #1c202d;
+        --text: var(--tg-theme-text-color, #f1f3f8);
+        --hint: var(--tg-theme-hint-color, #8d96a8);
+        --accent: var(--tg-theme-button-color, #2aabee);
+        --accent-text: var(--tg-theme-button-text-color, #ffffff);
+        --link: var(--tg-theme-link-color, #4bbcf4);
+
+        --border: rgba(255, 255, 255, 0.085);
+        --border-strong: rgba(255, 255, 255, 0.16);
+        --surface-hover: rgba(255, 255, 255, 0.05);
+        --input-bg: rgba(0, 0, 0, 0.24);
+        --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.03) inset;
+        --shadow-modal: 0 24px 64px rgba(0, 0, 0, 0.56);
+
+        --ok: #22c55e;
+        --ok-soft: rgba(34, 197, 94, 0.14);
+        --ok-border: rgba(34, 197, 94, 0.34);
+
+        --amber: #f59e0b;
+        --amber-soft: rgba(245, 158, 11, 0.14);
+        --amber-border: rgba(245, 158, 11, 0.34);
+
+        --err: #ef4444;
+        --err-soft: rgba(239, 68, 68, 0.14);
+        --err-border: rgba(239, 68, 68, 0.34);
+
+        --accent-soft: rgba(42, 171, 238, 0.14);
+        --accent-border: rgba(42, 171, 238, 0.44);
+
+        --radius-sm: 10px;
+        --radius-md: 14px;
+        --radius-lg: 18px;
+        --radius-pill: 999px;
+
+        --font-sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+        --ease: cubic-bezier(0.16, 1, 0.3, 1);
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+      }
+
+      html[data-theme="light"] {
+        --surface-elevated: #ffffff;
+        --border: rgba(15, 23, 42, 0.09);
+        --border-strong: rgba(15, 23, 42, 0.18);
+        --surface-hover: rgba(15, 23, 42, 0.045);
+        --input-bg: rgba(15, 23, 42, 0.035);
+        --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+        --shadow-modal: 0 20px 56px rgba(15, 23, 42, 0.22);
+
+        --ok: #15803d;
+        --ok-soft: rgba(22, 163, 74, 0.12);
+        --ok-border: rgba(22, 163, 74, 0.3);
+
+        --amber: #b45309;
+        --amber-soft: rgba(217, 119, 6, 0.12);
+        --amber-border: rgba(217, 119, 6, 0.32);
+
+        --err: #b91c1c;
+        --err-soft: rgba(220, 38, 38, 0.1);
+        --err-border: rgba(220, 38, 38, 0.28);
+      }
+
+      @supports (color: color-mix(in srgb, red 50%, blue)) {
+        :root {
+          --surface-elevated: color-mix(in srgb, var(--surface) 88%, var(--text) 12%);
+          --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+          --accent-border: color-mix(in srgb, var(--accent) 48%, transparent);
+        }
+      }
+
+      /* =====================================================================
+         Base Reset & Shell
+         ===================================================================== */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.5;
+        letter-spacing: 0.006em;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      button,
+      input,
+      textarea {
+        font-family: inherit;
+        color: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: 0;
+        background: transparent;
+      }
+
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .app {
+        max-width: 720px;
+        margin: 0 auto;
+        min-height: 100vh;
+        min-height: 100dvh;
+        padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right))
+          calc(28px + var(--safe-bottom)) calc(16px + var(--safe-left));
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .app.has-fallback-cta {
+        padding-bottom: calc(92px + var(--safe-bottom));
+      }
+
+      /* =====================================================================
+         Header & Live Friendly Status
+         ===================================================================== */
+      .app-header {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 2px;
+      }
+
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand-group {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .app-title {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 700;
+        line-height: 1.2;
+        letter-spacing: -0.025em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .status-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--hint);
+        width: fit-content;
+        max-width: 100%;
+        border-radius: 6px;
+        transition: color 180ms var(--ease);
+      }
+
+      .status-btn:hover {
+        opacity: 0.9;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        position: relative;
+        background-color: var(--hint);
+      }
+
+      .status-btn[data-state="online"] {
+        color: var(--ok);
+      }
+
+      .status-btn[data-state="online"] .status-dot {
+        background-color: var(--ok);
+        animation: status-pulse 1.9s ease-in-out infinite;
+        box-shadow: 0 0 0 3px var(--ok-soft);
+      }
+
+      .status-btn[data-state="offline"] {
+        color: var(--amber);
+      }
+
+      .status-btn[data-state="offline"] .status-dot {
+        background-color: var(--amber);
+        box-shadow: 0 0 0 3px var(--amber-soft);
+      }
+
+      .status-btn[data-state="checking"] .status-dot {
+        background-color: var(--hint);
+        animation: status-pulse 1.4s ease-in-out infinite;
+      }
+
+      .status-text {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: var(--radius-md);
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--hint);
+        transition: color 160ms var(--ease), background-color 160ms var(--ease),
+          transform 140ms var(--ease);
+      }
+
+      .icon-btn:hover {
+        color: var(--text);
+        background-color: var(--surface-elevated);
+      }
+
+      .icon-btn:active {
+        transform: scale(0.95);
+      }
+
+      .icon-btn[hidden] {
+        display: none;
+      }
+
+      /* Segmented Tab Bar */
+      .tabs {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+      }
+
+      .tab-btn {
+        min-height: 44px;
+        padding: 10px 10px;
+        border-radius: var(--radius-sm);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--hint);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: color 180ms var(--ease), background-color 180ms var(--ease),
+          transform 140ms var(--ease);
+      }
+
+      .tab-btn:hover {
+        color: var(--text);
+      }
+
+      .tab-btn:active {
+        transform: scale(0.985);
+      }
+
+      .tab-btn[aria-selected="true"] {
+        background-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      /* =====================================================================
+         Panels & Cards
+         ===================================================================== */
+      .tab-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        animation: panel-in 220ms var(--ease);
+      }
+
+      .tab-panel[hidden] {
+        display: none;
+      }
+
+      .card {
+        background-color: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 16px;
+        box-shadow: var(--shadow-card);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .section-title {
+        margin: 0;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.005em;
+        color: var(--text);
+      }
+
+      .section-meta {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--hint);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .text-btn {
+        min-height: 36px;
+        padding: 4px 10px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--link);
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        transition: background-color 150ms var(--ease), opacity 150ms var(--ease);
+      }
+
+      .text-btn:hover {
+        background-color: var(--surface-hover);
+      }
+
+      .text-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      /* Friendly Sleeping Studio Card */
+      .sleep-card {
+        padding: 20px 16px;
+        border-radius: var(--radius-lg);
+        background-color: var(--amber-soft);
+        border: 1px solid var(--amber-border);
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .sleep-card[hidden] {
+        display: none;
+      }
+
+      .sleep-emoji {
+        font-size: 28px;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .sleep-body {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+
+      .sleep-title {
+        margin: 0;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .sleep-desc {
+        margin: 0;
+        font-size: 13px;
+        color: var(--hint);
+        line-height: 1.45;
+      }
+
+      .sleep-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        flex-wrap: wrap;
+      }
+
+      /* =====================================================================
+         2-Column Voice Grid + Independent Preview Audio Button
+         ===================================================================== */
+      .voice-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .voice-card {
+        min-height: 68px;
+        padding: 10px;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+        transition: border-color 160ms var(--ease), background-color 160ms var(--ease),
+          transform 140ms var(--ease);
+      }
+
+      .voice-card:hover {
+        border-color: var(--border-strong);
+        background-color: var(--surface-hover);
+      }
+
+      .voice-card:active {
+        transform: scale(0.985);
+      }
+
+      .voice-card[aria-checked="true"] {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+      }
+
+      .voice-card:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .voice-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 700;
+        color: #ffffff;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+
+      .voice-meta {
+        min-width: 0;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .voice-name {
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.25;
+      }
+
+      .voice-status-line {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--hint);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
+      }
+
+      .voice-card[aria-checked="true"] .voice-status-line {
+        color: var(--accent);
+      }
+
+      .preview-btn {
+        width: 36px;
+        height: 36px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background-color: var(--surface);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        line-height: 1;
+        transition: background-color 150ms var(--ease), border-color 150ms var(--ease),
+          color 150ms var(--ease), transform 140ms var(--ease);
+      }
+
+      .preview-btn:hover {
+        background-color: var(--surface-elevated);
+      }
+
+      .preview-btn:active {
+        transform: scale(0.92);
+      }
+
+      .preview-btn[data-state="playing"] {
+        background-color: var(--accent);
+        border-color: var(--accent);
+        color: var(--accent-text);
+      }
+
+      .preview-btn[data-state="loading"] {
+        opacity: 0.75;
+        cursor: wait;
+      }
+
+      .mini-spinner {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.25);
+        border-top-color: currentColor;
+        animation: spin 0.7s linear infinite;
+      }
+
+      /* Empty / Loading Voice States */
+      .voices-empty {
+        padding: 18px 14px;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px dashed var(--border-strong);
+        text-align: center;
+        font-size: 13px;
+        color: var(--hint);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .voices-empty strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .skeleton-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .skeleton-box {
+        height: 68px;
+        border-radius: var(--radius-md);
+        background-color: var(--surface-hover);
+        animation: shimmer 1.3s ease-in-out infinite;
+      }
+
+      /* =====================================================================
+         Custom Voice Cloning Accordion
+         ===================================================================== */
+      .clone-card {
+        padding: 0;
+        overflow: hidden;
+      }
+
+      .clone-card[hidden] {
+        display: none;
+      }
+
+      .clone-toggle {
+        width: 100%;
+        min-height: 56px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        text-align: left;
+        transition: background-color 150ms var(--ease);
+      }
+
+      .clone-toggle:hover {
+        background-color: var(--surface-hover);
+      }
+
+      .clone-toggle-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .clone-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background-color: var(--accent-soft);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .clone-heading {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.25;
+      }
+
+      .clone-subtitle {
+        font-size: 12px;
+        color: var(--hint);
+        line-height: 1.3;
+      }
+
+      .chevron {
+        color: var(--hint);
+        flex-shrink: 0;
+        transition: transform 200ms var(--ease);
+      }
+
+      .clone-toggle[aria-expanded="true"] .chevron {
+        transform: rotate(180deg);
+      }
+
+      .clone-body {
+        padding: 14px 16px 16px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .clone-body[hidden] {
+        display: none;
+      }
+
+      .clone-methods {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--hint);
+        margin-bottom: 6px;
+      }
+
+      .input-field,
+      .textarea-field {
+        width: 100%;
+        background-color: var(--input-bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--text);
+        font-size: 15px;
+        transition: border-color 160ms var(--ease);
+      }
+
+      .input-field {
+        min-height: 46px;
+        padding: 10px 14px;
+      }
+
+      .textarea-field {
+        min-height: 124px;
+        padding: 12px 14px;
+        resize: vertical;
+        line-height: 1.5;
+      }
+
+      .input-field::placeholder,
+      .textarea-field::placeholder {
+        color: var(--hint);
+        opacity: 0.72;
+      }
+
+      .input-field:focus,
+      .textarea-field:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+
+      .secondary-btn {
+        min-height: 46px;
+        padding: 10px 14px;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 13.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        transition: background-color 150ms var(--ease), border-color 150ms var(--ease),
+          transform 140ms var(--ease);
+      }
+
+      .secondary-btn:hover {
+        background-color: var(--surface-hover);
+      }
+
+      .secondary-btn:active {
+        transform: scale(0.98);
+      }
+
+      .secondary-btn:disabled {
+        opacity: 0.52;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .secondary-btn.is-recording {
+        border-color: var(--err);
+        background-color: var(--err-soft);
+        color: var(--err);
+      }
+
+      /* Live 16s Mic Recorder Progress Bar */
+      .recorder-panel {
+        padding: 12px 14px;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px solid var(--err-border);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+      }
+
+      .recorder-panel[hidden] {
+        display: none;
+      }
+
+      .recorder-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .recorder-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--err);
+      }
+
+      .rec-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--err);
+        animation: status-pulse 1s ease-in-out infinite;
+      }
+
+      .recorder-timer {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 6px;
+        border-radius: 99px;
+        background-color: var(--border);
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        width: 100%;
+        background-color: var(--err);
+        transform-origin: left center;
+        transform: scaleX(0);
+        transition: transform 80ms linear;
+      }
+
+      /* Audio Sample Preview Box */
+      .audio-preview {
+        padding: 12px;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .audio-preview[hidden] {
+        display: none;
+      }
+
+      .audio-preview-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .audio-file-name {
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .audio-file-size {
+        font-family: var(--font-mono);
+        font-size: 11.5px;
+        color: var(--hint);
+        flex-shrink: 0;
+      }
+
+      .audio-preview audio {
+        width: 100%;
+        height: 36px;
+      }
+
+      /* =====================================================================
+         Smart Text Box + Action Pill ("✨ Расставить паузы")
+         ===================================================================== */
+      .text-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .text-toolbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .action-pill {
+        min-height: 34px;
+        padding: 6px 12px;
+        border-radius: var(--radius-pill);
+        background-color: var(--accent-soft);
+        border: 1px solid var(--accent-border);
+        color: var(--accent);
+        font-size: 12.5px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        white-space: nowrap;
+        transition: filter 150ms var(--ease), transform 140ms var(--ease), opacity 150ms var(--ease);
+      }
+
+      .action-pill:hover:not(:disabled) {
+        filter: brightness(1.08);
+      }
+
+      .action-pill:active:not(:disabled) {
+        transform: scale(0.96);
+      }
+
+      .action-pill:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .undo-btn {
+        min-height: 34px;
+        padding: 6px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--hint);
+        white-space: nowrap;
+        transition: color 150ms var(--ease), background-color 150ms var(--ease);
+      }
+
+      .undo-btn:hover {
+        color: var(--text);
+        background-color: var(--surface-hover);
+      }
+
+      .undo-btn[hidden] {
+        display: none;
+      }
+
+      .char-counter {
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--hint);
+        white-space: nowrap;
+      }
+
+      .char-counter.is-warn {
+        color: var(--amber);
+      }
+
+      .hint-line {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--amber);
+        line-height: 1.4;
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+      }
+
+      .hint-line[hidden] {
+        display: none;
+      }
+
+      /* =====================================================================
+         Quality (Diffusion Steps) + Dynamic GTX 1660 Super ETA Badge
+         ===================================================================== */
+      .eta-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+        white-space: nowrap;
+      }
+
+      .eta-badge.is-long {
+        color: var(--amber);
+        border-color: var(--amber-border);
+        background-color: var(--amber-soft);
+      }
+
+      .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      @media (min-width: 560px) {
+        .steps-grid {
+          grid-template-columns: repeat(6, 1fr);
+        }
+      }
+
+      .step-btn {
+        min-height: 52px;
+        padding: 8px 6px;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        transition: border-color 160ms var(--ease), background-color 160ms var(--ease),
+          transform 140ms var(--ease);
+      }
+
+      .step-btn:hover {
+        border-color: var(--border-strong);
+      }
+
+      .step-btn:active {
+        transform: scale(0.97);
+      }
+
+      .step-btn[aria-checked="true"] {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+      }
+
+      .step-val {
+        font-family: var(--font-mono);
+        font-size: 14.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.2;
+      }
+
+      .step-btn[aria-checked="true"] .step-val {
+        color: var(--accent);
+      }
+
+      .step-label {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--hint);
+        white-space: nowrap;
+        line-height: 1.2;
+      }
+
+      .eta-caption {
+        margin: 0;
+        font-size: 12px;
+        color: var(--hint);
+        line-height: 1.4;
+      }
+
+      /* =====================================================================
+         Tab 2: Media Downloader
+         ===================================================================== */
+      .url-row {
+        display: flex;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .url-input-wrap {
+        position: relative;
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+      }
+
+      .url-input {
+        padding-right: 44px;
+      }
+
+      .clear-btn {
+        position: absolute;
+        right: 4px;
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        line-height: 1;
+        color: var(--hint);
+        transition: color 140ms var(--ease), background-color 140ms var(--ease);
+      }
+
+      .clear-btn:hover {
+        color: var(--text);
+        background-color: var(--surface-hover);
+      }
+
+      .clear-btn[hidden] {
+        display: none;
+      }
+
+      .paste-btn {
+        min-height: 46px;
+        padding: 0 14px;
+        flex-shrink: 0;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 13.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: background-color 150ms var(--ease), transform 140ms var(--ease);
+      }
+
+      .paste-btn:hover {
+        background-color: var(--surface-hover);
+      }
+
+      .paste-btn:active {
+        transform: scale(0.97);
+      }
+
+      .platform-note {
+        margin: 0;
+        font-size: 12.5px;
+        color: var(--hint);
+      }
+
+      .platform-note strong {
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      .format-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      @media (min-width: 560px) {
+        .format-grid {
+          grid-template-columns: repeat(4, 1fr);
+        }
+      }
+
+      .format-card {
+        min-height: 54px;
+        padding: 10px 12px;
+        border-radius: var(--radius-md);
+        background-color: var(--input-bg);
+        border: 1px solid var(--border);
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        white-space: nowrap;
+        transition: border-color 160ms var(--ease), background-color 160ms var(--ease),
+          color 160ms var(--ease), transform 140ms var(--ease);
+      }
+
+      .format-card:hover {
+        border-color: var(--border-strong);
+      }
+
+      .format-card:active {
+        transform: scale(0.97);
+      }
+
+      .format-card[aria-checked="true"] {
+        border-color: var(--accent);
+        background-color: var(--accent-soft);
+        color: var(--accent);
+      }
+
+      /* =====================================================================
+         Primary Buttons & Browser Fallback for tg.MainButton
+         ===================================================================== */
+      .primary-btn {
+        width: 100%;
+        min-height: 52px;
+        padding: 13px 20px;
+        border-radius: var(--radius-md);
+        background-color: var(--accent);
+        color: var(--accent-text);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: -0.005em;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        transition: filter 160ms var(--ease), transform 140ms var(--ease), opacity 160ms var(--ease);
+      }
+
+      .primary-btn:hover:not(:disabled) {
+        filter: brightness(1.06);
+      }
+
+      .primary-btn:active:not(:disabled) {
+        transform: scale(0.985);
+      }
+
+      .primary-btn:disabled {
+        opacity: 0.54;
+        cursor: not-allowed;
+      }
+
+      .spinner {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(255, 255, 255, 0.3);
+        border-top-color: currentColor;
+        animation: spin 0.7s linear infinite;
+        flex-shrink: 0;
+      }
+
+      .fallback-cta-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 40;
+        padding: 12px 16px calc(12px + var(--safe-bottom));
+        background-color: var(--bg);
+        border-top: 1px solid var(--border);
+        display: flex;
+        justify-content: center;
+      }
+
+      .fallback-cta-bar[hidden] {
+        display: none;
+      }
+
+      .fallback-cta-inner {
+        width: 100%;
+        max-width: 688px;
+      }
+
+      /* =====================================================================
+         Feedback Banner
+         ===================================================================== */
+      .banner {
+        padding: 13px 14px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background-color: var(--surface);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13.5px;
+        line-height: 1.45;
+        animation: panel-in 200ms var(--ease);
+      }
+
+      .banner[hidden] {
+        display: none;
+      }
+
+      .banner[data-type="success"] {
+        background-color: var(--ok-soft);
+        border-color: var(--ok-border);
+      }
+
+      .banner[data-type="error"] {
+        background-color: var(--err-soft);
+        border-color: var(--err-border);
+      }
+
+      .banner[data-type="warn"] {
+        background-color: var(--amber-soft);
+        border-color: var(--amber-border);
+      }
+
+      .banner-content {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+      }
+
+      .banner-title {
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .banner[data-type="success"] .banner-title {
+        color: var(--ok);
+      }
+
+      .banner[data-type="error"] .banner-title {
+        color: var(--err);
+      }
+
+      .banner[data-type="warn"] .banner-title {
+        color: var(--amber);
+      }
+
+      .banner-desc {
+        color: var(--hint);
+        font-size: 12.5px;
+        word-break: break-word;
+      }
+
+      .icon-close {
+        width: 30px;
+        height: 30px;
+        flex-shrink: 0;
+        border-radius: 8px;
+        color: var(--hint);
+        font-size: 19px;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .icon-close:hover {
+        color: var(--text);
+        background-color: var(--surface-hover);
+      }
+
+      /* =====================================================================
+         Settings Modal
+         ===================================================================== */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 70;
+        background-color: rgba(0, 0, 0, 0.58);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        display: flex;
+        align-items: flex-end;
+        justify-content: center;
+        padding: 16px;
+        padding-bottom: calc(16px + var(--safe-bottom));
+        animation: fade-in 180ms var(--ease);
+      }
+
+      @media (min-width: 560px) {
+        .modal-backdrop {
+          align-items: center;
+        }
+      }
+
+      .modal-backdrop[hidden] {
+        display: none;
+      }
+
+      .modal-sheet {
+        width: 100%;
+        max-width: 460px;
+        background-color: var(--surface);
+        border: 1px solid var(--border-strong);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: var(--shadow-modal);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        animation: sheet-in 220ms var(--ease);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .modal-title {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+      }
+
+      .modal-desc {
+        margin: 0;
+        font-size: 13px;
+        color: var(--hint);
+        line-height: 1.5;
+      }
+
+      .mono-input {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+      }
+
+      .modal-status {
+        margin: 0;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--hint);
+        min-height: 18px;
+      }
+
+      .modal-status[data-type="ok"] {
+        color: var(--ok);
+      }
+
+      .modal-status[data-type="warn"] {
+        color: var(--amber);
+      }
+
+      .modal-status[data-type="err"] {
+        color: var(--err);
+      }
+
+      .modal-actions {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 10px;
+      }
+
+      /* =====================================================================
+         Toast Stack
+         ===================================================================== */
+      .toast-stack {
+        position: fixed;
+        left: 16px;
+        right: 16px;
+        top: calc(14px + var(--safe-top));
+        z-index: 90;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+      }
+
+      .toast {
+        max-width: 480px;
+        width: fit-content;
+        padding: 11px 16px;
+        border-radius: var(--radius-md);
+        background-color: var(--surface-elevated);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 13.5px;
+        font-weight: 600;
+        line-height: 1.35;
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+        pointer-events: auto;
+        animation: toast-in 220ms var(--ease);
+        text-align: center;
+      }
+
+      .toast[data-type="success"] {
+        border-color: var(--ok-border);
+      }
+
+      .toast[data-type="error"] {
+        border-color: var(--err-border);
+      }
+
+      .toast[data-type="warn"] {
+        border-color: var(--amber-border);
+      }
+
+      .toast.is-leaving {
+        opacity: 0;
+        transform: translateY(-8px);
+        transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      }
+
+      /* =====================================================================
+         Animations & Reduced Motion
+         ===================================================================== */
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes status-pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.55;
+          transform: scale(0.92);
+        }
+      }
+
+      @keyframes shimmer {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 0.92;
+        }
+      }
+
+      @keyframes panel-in {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes fade-in {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes sheet-in {
+        from {
+          opacity: 0;
+          transform: translateY(18px) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @keyframes toast-in {
+        from {
+          opacity: 0;
+          transform: translateY(-10px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="appRoot" class="app">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-top">
+          <div class="brand-group">
+            <h1 class="app-title">AI Studio &amp; Media</h1>
+            <button
+              type="button"
+              id="healthBadge"
+              class="status-btn"
+              data-state="checking"
+              title="Нажми, чтобы проверить статус студии"
+            >
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="healthText" class="status-text">Проверяем студию…</span>
+            </button>
+          </div>
+          <button
+            type="button"
+            id="openSettingsBtn"
+            class="icon-btn"
+            aria-label="Настройки адреса API"
+            title="Настройки API"
+            hidden
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="3" />
+              <path
+                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"
+              />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="tabs" role="tablist" aria-label="Разделы приложения">
+          <button
+            type="button"
+            id="tabTts"
+            class="tab-btn"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panelTts"
+          >
+            <span aria-hidden="true">🎙</span>
+            <span>Озвучка и Клон</span>
+          </button>
+          <button
+            type="button"
+            id="tabMedia"
+            class="tab-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panelMedia"
+          >
+            <span aria-hidden="true">⬇️</span>
+            <span>Скачать медиа</span>
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <!-- Friendly Sleeping Server Notice (replaces raw technical errors) -->
+        <div id="sleepCard" class="sleep-card" role="status" aria-live="polite" hidden>
+          <span class="sleep-emoji" aria-hidden="true">😴</span>
+          <div class="sleep-body">
+            <p class="sleep-title">Сервер озвучки сейчас отдыхает.</p>
+            <p id="sleepDesc" class="sleep-desc">Попробуй зайти позже!</p>
+            <div class="sleep-actions">
+              <button type="button" id="sleepRetryBtn" class="text-btn" style="padding-left:0;">
+                Проверить снова
+              </button>
+              <button type="button" id="sleepConfigBtn" class="text-btn" hidden>
+                Указать адрес API
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== TAB 1: VOICE CLONING & TTS ==================== -->
+        <section
+          id="panelTts"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tabTts"
+        >
+          <!-- 2-Column Voice Grid -->
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Выбор голоса</h2>
+              <button type="button" id="refreshVoicesBtn" class="text-btn">
+                <svg
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <polyline points="21 3 21 9 15 9" />
+                </svg>
+                <span>Обновить</span>
+              </button>
+            </div>
+
+            <div id="voicesContainer" aria-live="polite">
+              <div class="skeleton-grid">
+                <div class="skeleton-box"></div>
+                <div class="skeleton-box"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Voice Cloning Accordion (only when allow_upload === true) -->
+          <div id="cloneCard" class="card clone-card" hidden>
+            <button
+              type="button"
+              id="cloneToggleBtn"
+              class="clone-toggle"
+              aria-expanded="false"
+              aria-controls="cloneBody"
+            >
+              <div class="clone-toggle-left">
+                <span class="clone-icon" aria-hidden="true">+</span>
+                <div>
+                  <div class="clone-heading">+ Скопировать свой голос</div>
+                  <div class="clone-subtitle">Файл (.ogg, .mp3, .wav, .m4a) или запись с микрофона до 16 сек</div>
+                </div>
+              </div>
+              <svg
+                class="chevron"
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            <div id="cloneBody" class="clone-body" hidden>
+              <div>
+                <label class="field-label" for="voiceNameInput">Название голоса</label>
+                <input
+                  id="voiceNameInput"
+                  type="text"
+                  class="input-field"
+                  maxlength="48"
+                  placeholder="Например: Мой голос"
+                  autocomplete="off"
+                />
+              </div>
+
+              <div class="clone-methods">
+                <button type="button" id="uploadTriggerBtn" class="secondary-btn">
+                  <span>📁 Загрузить файл</span>
+                </button>
+                <input
+                  id="voiceFileInput"
+                  type="file"
+                  accept=".ogg,.mp3,.wav,.m4a,audio/*"
+                  hidden
+                />
+                <button type="button" id="recordBtn" class="secondary-btn">
+                  <span id="recordBtnLabel">🎤 Записать (16с)</span>
+                </button>
+              </div>
+
+              <div id="recorderPanel" class="recorder-panel" hidden>
+                <div class="recorder-top">
+                  <span class="recorder-status">
+                    <span class="rec-dot" aria-hidden="true"></span>
+                    <span>Идёт запись…</span>
+                  </span>
+                  <span id="recorderTimer" class="recorder-timer">16.0с</span>
+                </div>
+                <div class="progress-track">
+                  <div id="recorderProgress" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <div id="audioPreview" class="audio-preview" hidden>
+                <div class="audio-preview-head">
+                  <span id="audioFileName" class="audio-file-name">sample.ogg</span>
+                  <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                    <span id="audioFileSize" class="audio-file-size">0 KB</span>
+                    <button
+                      type="button"
+                      id="clearAudioBtn"
+                      class="icon-close"
+                      aria-label="Удалить образец"
+                    >
+                      ×
+                    </button>
+                  </div>
+                </div>
+                <audio id="audioPreviewPlayer" controls preload="metadata"></audio>
+              </div>
+
+              <button type="button" id="uploadVoiceSubmitBtn" class="primary-btn" disabled>
+                <span id="uploadVoiceSubmitLabel">Сохранить и выбрать голос</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Smart Text Box -->
+          <div class="card">
+            <div class="text-toolbar">
+              <div class="text-toolbar-actions">
+                <button type="button" id="autoPauseBtn" class="action-pill" disabled>
+                  <span aria-hidden="true">✨</span>
+                  <span>Расставить паузы</span>
+                </button>
+                <button type="button" id="undoPauseBtn" class="undo-btn" hidden>
+                  Откатить
+                </button>
+              </div>
+              <span id="charCounter" class="char-counter">0 / 300</span>
+            </div>
+
+            <textarea
+              id="ttsTextInput"
+              class="textarea-field"
+              rows="4"
+              aria-label="Текст для озвучки"
+              placeholder="Напиши текст для озвучки…"
+            ></textarea>
+
+            <p id="charWarning" class="hint-line" hidden>
+              <span aria-hidden="true">💡</span>
+              <span>Для лучшей интонации рекомендуется 1–2 предложения за раз.</span>
+            </p>
+          </div>
+
+          <!-- Quality Selector + Dynamic GTX 1660 Super ETA -->
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Качество озвучки</h2>
+              <span id="etaBadge" class="eta-badge" aria-live="polite">~10 сек</span>
+            </div>
+
+            <div
+              id="stepsGrid"
+              class="steps-grid"
+              role="radiogroup"
+              aria-label="Качество (шаги диффузии)"
+            ></div>
+
+            <p id="etaCaption" class="eta-caption">
+              Оценка времени на GTX 1660 Super · 24 шага (Оптимум)
+            </p>
+          </div>
+
+          <!-- TTS Inline Feedback Banner -->
+          <div id="ttsBanner" class="banner" role="status" aria-live="polite" hidden>
+            <div class="banner-content">
+              <span id="ttsBannerTitle" class="banner-title"></span>
+              <span id="ttsBannerDesc" class="banner-desc"></span>
+            </div>
+            <button
+              type="button"
+              id="dismissTtsBannerBtn"
+              class="icon-close"
+              aria-label="Закрыть уведомление"
+            >
+              ×
+            </button>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: SOCIAL MEDIA DOWNLOADER ==================== -->
+        <section
+          id="panelMedia"
+          class="tab-panel"
+          role="tabpanel"
+          aria-labelledby="tabMedia"
+          hidden
+        >
+          <div class="card">
+            <div class="section-head">
+              <label class="section-title" for="mediaUrlInput">Ссылка на медиа</label>
+            </div>
+
+            <div class="url-row">
+              <div class="url-input-wrap">
+                <input
+                  id="mediaUrlInput"
+                  type="url"
+                  inputmode="url"
+                  class="input-field url-input"
+                  placeholder="https://..."
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                <button
+                  type="button"
+                  id="clearUrlBtn"
+                  class="clear-btn"
+                  aria-label="Очистить ссылку"
+                  hidden
+                >
+                  ×
+                </button>
+              </div>
+              <button type="button" id="pasteUrlBtn" class="paste-btn">
+                <span aria-hidden="true">📋</span>
+                <span>Вставить</span>
+              </button>
+            </div>
+
+            <p id="platformHint" class="platform-note">
+              Поддержка: TikTok · YouTube · Instagram · Pinterest
+            </p>
+          </div>
+
+          <div class="card">
+            <div class="section-head">
+              <h2 class="section-title">Формат</h2>
+            </div>
+            <div
+              id="formatGrid"
+              class="format-grid"
+              role="radiogroup"
+              aria-label="Формат скачивания"
+            ></div>
+          </div>
+
+          <div id="downloadBanner" class="banner" role="status" aria-live="polite" hidden>
+            <div class="banner-content">
+              <span id="downloadBannerTitle" class="banner-title"></span>
+              <span id="downloadBannerDesc" class="banner-desc"></span>
+            </div>
+            <button
+              type="button"
+              id="dismissDownloadBannerBtn"
+              class="icon-close"
+              aria-label="Закрыть уведомление"
+            >
+              ×
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Browser Fallback Primary Action Bar (shown only when tg.MainButton is unavailable) -->
+    <div id="fallbackCtaBar" class="fallback-cta-bar" hidden>
+      <div class="fallback-cta-inner">
+        <button type="button" id="fallbackCtaBtn" class="primary-btn">
+          <span id="fallbackCtaLabel">🎙 Сгенерировать ГС в чат</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Settings Modal (API_BASE_URL) -->
+    <div
+      id="settingsModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settingsModalTitle"
+      hidden
+    >
+      <div class="modal-sheet">
+        <div class="modal-header">
+          <h2 id="settingsModalTitle" class="modal-title">Настройки сервера API</h2>
+          <button
+            type="button"
+            id="closeSettingsBtn"
+            class="icon-close"
+            aria-label="Закрыть"
+          >
+            ×
+          </button>
+        </div>
+
+        <p class="modal-desc">
+          Адрес автоматически подхватывается из параметра <code>?api=...</code> и сохраняется локально. При необходимости можно задать его вручную.
+        </p>
+
+        <div>
+          <label class="field-label" for="apiUrlInput">API_BASE_URL</label>
+          <input
+            id="apiUrlInput"
+            type="url"
+            inputmode="url"
+            class="input-field mono-input"
+            placeholder="https://example.trycloudflare.com"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+
+        <p id="settingsStatus" class="modal-status" aria-live="polite"></p>
+
+        <div class="modal-actions">
+          <button type="button" id="clearApiUrlBtn" class="secondary-btn">Очистить</button>
+          <button type="button" id="saveApiUrlBtn" class="primary-btn">Сохранить</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Stack -->
+    <div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+    <script>
+      "use strict";
+
+      /* =====================================================================
+         CONFIGURATION SECTION
+         - Add your numeric Telegram user ID(s) to ADMIN_IDS so the gear icon
+           stays visible for admins even while the studio server is online.
+         - When opened via ?api=https://xxx.trycloudflare.com, the URL is
+           automatically saved to localStorage('api_url').
+         ===================================================================== */
+      const ADMIN_IDS = [
+        // Example: 123456789
+      ];
+
+      const STORAGE_KEY_API = "api_url";
+      const HEALTH_POLL_INTERVAL_MS = 15000;
+      const MAX_RECORD_SECONDS = 16;
+      const RECOMMENDED_TEXT_LIMIT = 300;
+      const DEFAULT_NUM_STEP = 24;
+
+      const DIFFUSION_STEPS = [
+        { value: 8, label: "Черновик" },
+        { value: 16, label: "Быстро" },
+        { value: 24, label: "Оптимум" },
+        { value: 32, label: "Высокое" },
+        { value: 48, label: "Ультра" },
+        { value: 64, label: "Макс" },
+      ];
+
+      // Change `value` fields below if your /api/download backend expects other keys.
+      const MEDIA_FORMATS = [
+        { value: "video", emoji: "🎬", label: "Видео (MP4)" },
+        { value: "audio", emoji: "🎵", label: "Аудио (MP3)" },
+        { value: "video_note", emoji: "⭕", label: "Кружок" },
+        { value: "thumbnail", emoji: "🖼", label: "Обложка" },
+      ];
+
+      const AVATAR_COLORS = [
+        "#2563eb",
+        "#0284c7",
+        "#0d9488",
+        "#4f46e5",
+        "#7c3aed",
+        "#c026d3",
+        "#0f766e",
+        "#db2777",
+      ];
+
+      /* =====================================================================
+         Zero-Config Dynamic API URL Resolver (?api=... -> localStorage)
+         ===================================================================== */
+      function normalizeBaseUrl(raw) {
+        const trimmed = String(raw || "").trim();
+        if (!trimmed) return "";
+        const withProto = /^https?:\/\//i.test(trimmed) ? trimmed : "https://" + trimmed;
+        const parsed = new URL(withProto);
+        if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+          throw new Error("Unsupported protocol");
+        }
+        return (parsed.origin + parsed.pathname).replace(/\/+$/, "");
+      }
+
+      function resolveInitialApiUrl() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const apiParam = params.get("api");
+          if (apiParam && apiParam.trim()) {
+            const clean = normalizeBaseUrl(apiParam);
+            localStorage.setItem(STORAGE_KEY_API, clean);
+            return clean;
+          }
+        } catch (err) {
+          console.warn("Invalid ?api parameter:", err);
+        }
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY_API);
+          return stored ? normalizeBaseUrl(stored) : "";
+        } catch (_) {
+          return "";
+        }
+      }
+
+      let API_BASE_URL = resolveInitialApiUrl();
+
+      /* =====================================================================
+         Telegram WebApp Integration
+         ===================================================================== */
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+      function isInsideTelegramMainButton() {
+        if (!tg || !tg.MainButton) return false;
+        const hasInitData = typeof tg.initData === "string" && tg.initData.length > 0;
+        const knownPlatform = typeof tg.platform === "string" && tg.platform !== "unknown";
+        return hasInitData || knownPlatform;
+      }
+
+      const USE_NATIVE_MAIN_BUTTON = isInsideTelegramMainButton();
+
+      function isAdminUser() {
+        const userId = tg?.initDataUnsafe?.user?.id;
+        if (typeof userId !== "number" && typeof userId !== "string") return false;
+        return ADMIN_IDS.map(String).includes(String(userId));
+      }
+
+      function applyThemeScheme() {
+        let scheme = "dark";
+        if (tg && (tg.colorScheme === "light" || tg.colorScheme === "dark")) {
+          scheme = tg.colorScheme;
+        } else {
+          const cssBg = getComputedStyle(document.documentElement)
+            .getPropertyValue("--tg-theme-bg-color")
+            .trim();
+          if (cssBg && isLightHex(cssBg)) scheme = "light";
+        }
+        document.documentElement.setAttribute("data-theme", scheme);
+      }
+
+      function isLightHex(hex) {
+        const clean = hex.replace("#", "");
+        if (clean.length !== 6) return false;
+        const r = parseInt(clean.slice(0, 2), 16);
+        const g = parseInt(clean.slice(2, 4), 16);
+        const b = parseInt(clean.slice(4, 6), 16);
+        if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return false;
+        return (r * 299 + g * 587 + b * 114) / 1000 > 155;
+      }
+
+      function initTelegram() {
+        applyThemeScheme();
+        if (!tg) return;
+        try {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.onEvent === "function") {
+            tg.onEvent("themeChanged", applyThemeScheme);
+          }
+          if (typeof tg.setHeaderColor === "function") {
+            tg.setHeaderColor("bg_color");
+          }
+          if (typeof tg.setBackgroundColor === "function") {
+            tg.setBackgroundColor("bg_color");
+          }
+          if (USE_NATIVE_MAIN_BUTTON) {
+            tg.MainButton.onClick(handlePrimaryAction);
+          }
+        } catch (err) {
+          console.warn("Telegram WebApp init warning:", err);
+        }
+      }
+
+      function getInitData() {
+        return tg && typeof tg.initData === "string" ? tg.initData : "";
+      }
+
+      function hapticImpact(style = "light") {
+        try {
+          tg?.HapticFeedback?.impactOccurred(style);
+        } catch (_) {
+          // ignore outside Telegram
+        }
+      }
+
+      function hapticNotify(type = "success") {
+        try {
+          tg?.HapticFeedback?.notificationOccurred(type);
+        } catch (_) {
+          // ignore outside Telegram
+        }
+      }
+
+      /* =====================================================================
+         API Fetch Wrapper & Safe Error Translator
+         ===================================================================== */
+      function apiFetch(path, options = {}) {
+        if (!API_BASE_URL) {
+          return Promise.reject(new Error("NO_API_URL"));
+        }
+        const headers = new Headers(options.headers || {});
+        headers.set("X-Telegram-Init-Data", getInitData());
+        return fetch(API_BASE_URL + path, { ...options, headers });
+      }
+
+      async function readJsonSafe(response) {
+        const text = await response.text();
+        if (!text) return {};
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          return { raw: text };
+        }
+      }
+
+      function friendlyError(err, data, response) {
+        if (data && typeof data === "object") {
+          const msg = data.error || data.detail || data.message;
+          if (typeof msg === "string" && msg.trim()) return msg.trim();
+        }
+        if (response && response.status >= 500) {
+          return "Сервер временно занят. Попробуй чуть позже.";
+        }
+        if (response && (response.status === 401 || response.status === 403)) {
+          return "Доступ отклонён. Открой приложение заново через бота.";
+        }
+        if (response && response.status) {
+          return `Не удалось выполнить запрос (код ${response.status}).`;
+        }
+        if (err && (err.name === "AbortError" || err.message === "NO_API_URL" || err instanceof TypeError)) {
+          return "😴 Сервер озвучки сейчас отдыхает. Попробуй зайти позже!";
+        }
+        return "Не удалось выполнить запрос. Попробуй ещё раз.";
+      }
+
+      /* =====================================================================
+         Application State
+         ===================================================================== */
+      const state = {
+        activeTab: "tts",
+        healthState: "checking", // 'checking' | 'online' | 'offline'
+        gpuName: "GTX 1660 Super",
+        voices: [],
+        allowUpload: false,
+        voicesLoading: false,
+        selectedVoiceId: null,
+        selectedStep: DEFAULT_NUM_STEP,
+        selectedFormat: "video",
+        previousTextBeforePause: null,
+
+        isGeneratingTts: false,
+        isDownloading: false,
+        isUploadingVoice: false,
+
+        // Audio preview player (single shared instance)
+        previewAudio: new Audio(),
+        previewVoiceId: null,
+        previewStatus: "idle", // 'idle' | 'loading' | 'playing'
+        previewObjectUrl: null,
+        previewAbort: null,
+
+        // Custom voice upload / recorder
+        selectedAudioFile: null,
+        selectedAudioUrl: null,
+        isRecording: false,
+        recorder: null,
+        recStream: null,
+        recChunks: [],
+        recTimerId: null,
+        recStartMs: 0,
+        pollIntervalId: null,
+      };
+
+      /* =====================================================================
+         DOM References
+         ===================================================================== */
+      const els = {
+        appRoot: document.getElementById("appRoot"),
+        healthBadge: document.getElementById("healthBadge"),
+        healthText: document.getElementById("healthText"),
+        openSettingsBtn: document.getElementById("openSettingsBtn"),
+        tabTts: document.getElementById("tabTts"),
+        tabMedia: document.getElementById("tabMedia"),
+        panelTts: document.getElementById("panelTts"),
+        panelMedia: document.getElementById("panelMedia"),
+
+        sleepCard: document.getElementById("sleepCard"),
+        sleepDesc: document.getElementById("sleepDesc"),
+        sleepRetryBtn: document.getElementById("sleepRetryBtn"),
+        sleepConfigBtn: document.getElementById("sleepConfigBtn"),
+
+        refreshVoicesBtn: document.getElementById("refreshVoicesBtn"),
+        voicesContainer: document.getElementById("voicesContainer"),
+
+        cloneCard: document.getElementById("cloneCard"),
+        cloneToggleBtn: document.getElementById("cloneToggleBtn"),
+        cloneBody: document.getElementById("cloneBody"),
+        voiceNameInput: document.getElementById("voiceNameInput"),
+        uploadTriggerBtn: document.getElementById("uploadTriggerBtn"),
+        voiceFileInput: document.getElementById("voiceFileInput"),
+        recordBtn: document.getElementById("recordBtn"),
+        recordBtnLabel: document.getElementById("recordBtnLabel"),
+        recorderPanel: document.getElementById("recorderPanel"),
+        recorderTimer: document.getElementById("recorderTimer"),
+        recorderProgress: document.getElementById("recorderProgress"),
+        audioPreview: document.getElementById("audioPreview"),
+        audioFileName: document.getElementById("audioFileName"),
+        audioFileSize: document.getElementById("audioFileSize"),
+        audioPreviewPlayer: document.getElementById("audioPreviewPlayer"),
+        clearAudioBtn: document.getElementById("clearAudioBtn"),
+        uploadVoiceSubmitBtn: document.getElementById("uploadVoiceSubmitBtn"),
+        uploadVoiceSubmitLabel: document.getElementById("uploadVoiceSubmitLabel"),
+
+        autoPauseBtn: document.getElementById("autoPauseBtn"),
+        undoPauseBtn: document.getElementById("undoPauseBtn"),
+        charCounter: document.getElementById("charCounter"),
+        ttsTextInput: document.getElementById("ttsTextInput"),
+        charWarning: document.getElementById("charWarning"),
+
+        etaBadge: document.getElementById("etaBadge"),
+        etaCaption: document.getElementById("etaCaption"),
+        stepsGrid: document.getElementById("stepsGrid"),
+
+        ttsBanner: document.getElementById("ttsBanner"),
+        ttsBannerTitle: document.getElementById("ttsBannerTitle"),
+        ttsBannerDesc: document.getElementById("ttsBannerDesc"),
+        dismissTtsBannerBtn: document.getElementById("dismissTtsBannerBtn"),
+
+        mediaUrlInput: document.getElementById("mediaUrlInput"),
+        clearUrlBtn: document.getElementById("clearUrlBtn"),
+        pasteUrlBtn: document.getElementById("pasteUrlBtn"),
+        platformHint: document.getElementById("platformHint"),
+        formatGrid: document.getElementById("formatGrid"),
+
+        downloadBanner: document.getElementById("downloadBanner"),
+        downloadBannerTitle: document.getElementById("downloadBannerTitle"),
+        downloadBannerDesc: document.getElementById("downloadBannerDesc"),
+        dismissDownloadBannerBtn: document.getElementById("dismissDownloadBannerBtn"),
+
+        fallbackCtaBar: document.getElementById("fallbackCtaBar"),
+        fallbackCtaBtn: document.getElementById("fallbackCtaBtn"),
+        fallbackCtaLabel: document.getElementById("fallbackCtaLabel"),
+
+        settingsModal: document.getElementById("settingsModal"),
+        closeSettingsBtn: document.getElementById("closeSettingsBtn"),
+        apiUrlInput: document.getElementById("apiUrlInput"),
+        settingsStatus: document.getElementById("settingsStatus"),
+        clearApiUrlBtn: document.getElementById("clearApiUrlBtn"),
+        saveApiUrlBtn: document.getElementById("saveApiUrlBtn"),
+
+        toastStack: document.getElementById("toastStack"),
+      };
+
+      /* =====================================================================
+         Toasts, Banners & Button Helpers
+         ===================================================================== */
+      function showToast(message, type = "info", durationMs = 3400) {
+        const toast = document.createElement("div");
+        toast.className = "toast";
+        toast.setAttribute("data-type", type);
+        toast.textContent = message;
+        els.toastStack.appendChild(toast);
+        setTimeout(() => {
+          if (!toast.isConnected) return;
+          toast.classList.add("is-leaving");
+          setTimeout(() => toast.remove(), 200);
+        }, durationMs);
+      }
+
+      function showBanner(el, titleEl, descEl, type, title, desc) {
+        el.setAttribute("data-type", type);
+        titleEl.textContent = title;
+        descEl.textContent = desc || "";
+        descEl.hidden = !desc;
+        el.hidden = false;
+      }
+
+      function setButtonSpinner(btn, labelEl, busy, busyText, idleText) {
+        btn.disabled = busy;
+        const sp = btn.querySelector(".spinner");
+        if (busy) {
+          if (!sp) {
+            const node = document.createElement("span");
+            node.className = "spinner";
+            node.setAttribute("aria-hidden", "true");
+            btn.prepend(node);
+          }
+          labelEl.textContent = busyText;
+        } else {
+          if (sp) sp.remove();
+          labelEl.textContent = idleText;
+        }
+      }
+
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
+        if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+      }
+
+      function pluralSteps(n) {
+        const m10 = n % 10;
+        const m100 = n % 100;
+        if (m10 === 1 && m100 !== 11) return "шаг";
+        if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return "шага";
+        return "шагов";
+      }
+
+      /* =====================================================================
+         Admin Gear Visibility & Native tg.MainButton Controller
+         ===================================================================== */
+      function updateGearVisibility() {
+        const show = isAdminUser() || state.healthState === "offline" || !API_BASE_URL;
+        els.openSettingsBtn.hidden = !show;
+        els.sleepConfigBtn.hidden = !show;
+      }
+
+      function syncPrimaryButton() {
+        const isTts = state.activeTab === "tts";
+        const busy = isTts ? state.isGeneratingTts : state.isDownloading;
+        const text = isTts
+          ? "🎙 Сгенерировать ГС в чат"
+          : "⬇️ Скачать и отправить в чат";
+        const busyText = isTts ? "Генерация на GPU…" : "Отправляем запрос…";
+
+        if (USE_NATIVE_MAIN_BUTTON) {
+          els.fallbackCtaBar.hidden = true;
+          els.appRoot.classList.remove("has-fallback-cta");
+          try {
+            const mb = tg.MainButton;
+            mb.setText(text);
+            if (busy) {
+              mb.disable();
+              mb.showProgress(false);
+            } else {
+              mb.hideProgress();
+              mb.enable();
+            }
+            if (!mb.isVisible) mb.show();
+          } catch (err) {
+            console.warn("MainButton sync warning:", err);
+          }
+        } else {
+          els.fallbackCtaBar.hidden = false;
+          els.appRoot.classList.add("has-fallback-cta");
+          setButtonSpinner(els.fallbackCtaBtn, els.fallbackCtaLabel, busy, busyText, text);
+        }
+      }
+
+      function handlePrimaryAction() {
+        if (state.activeTab === "tts") {
+          handleGenerateTts();
+        } else {
+          handleDownload();
+        }
+      }
+
+      /* =====================================================================
+         Tab Switching
+         ===================================================================== */
+      function switchTab(tab) {
+        hapticImpact("light");
+        if (state.activeTab === tab) return;
+        state.activeTab = tab;
+        const isTts = tab === "tts";
+        els.tabTts.setAttribute("aria-selected", String(isTts));
+        els.tabMedia.setAttribute("aria-selected", String(!isTts));
+        els.panelTts.hidden = !isTts;
+        els.panelMedia.hidden = isTts;
+        if (!isTts) stopVoicePreview();
+        syncPrimaryButton();
+      }
+
+      /* =====================================================================
+         Health Polling (every 15 seconds) & Friendly Sleeping State
+         ===================================================================== */
+      function updateSleepCard() {
+        const isOffline = state.healthState === "offline";
+        els.sleepCard.hidden = !isOffline;
+        if (isOffline) {
+          els.sleepDesc.textContent = !API_BASE_URL
+            ? "Адрес сервера ещё не настроен. Открой мини-приложение из бота или укажи адрес в настройках."
+            : "Попробуй зайти позже!";
+        }
+        updateGearVisibility();
+      }
+
+      async function checkHealth(silent = false) {
+        if (!API_BASE_URL) {
+          state.healthState = "offline";
+          els.healthBadge.setAttribute("data-state", "offline");
+          els.healthText.textContent = "Студия спит (ПК выключен)";
+          updateSleepCard();
+          return false;
+        }
+
+        if (!silent) {
+          els.healthBadge.setAttribute("data-state", "checking");
+          els.healthText.textContent = "Проверяем студию…";
+        }
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 7000);
+
+        try {
+          const res = await apiFetch("/api/health", {
+            method: "GET",
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error("Offline");
+          const data = await readJsonSafe(res);
+          if (data.ok === false || data.status === "offline") throw new Error("Offline");
+
+          const gpu =
+            (typeof data.gpu === "string" && data.gpu.trim()) ||
+            (typeof data.device === "string" && data.device.trim()) ||
+            "GTX 1660 Super";
+
+          const wasOffline = state.healthState !== "online";
+          state.healthState = "online";
+          state.gpuName = gpu;
+          els.healthBadge.setAttribute("data-state", "online");
+          els.healthText.textContent = `Студия онлайн • ${gpu}`;
+          updateSleepCard();
+          updateEta();
+
+          // Auto-load voices when server wakes up
+          if (wasOffline && state.voices.length === 0 && !state.voicesLoading) {
+            fetchVoices(state.selectedVoiceId);
+          }
+          return true;
+        } catch (_) {
+          clearTimeout(timeoutId);
+          state.healthState = "offline";
+          els.healthBadge.setAttribute("data-state", "offline");
+          els.healthText.textContent = "Студия спит (ПК выключен)";
+          updateSleepCard();
+          return false;
+        }
+      }
+
+      function startHealthPolling() {
+        if (state.pollIntervalId) clearInterval(state.pollIntervalId);
+        state.pollIntervalId = setInterval(() => checkHealth(true), HEALTH_POLL_INTERVAL_MS);
+      }
+
+      /* =====================================================================
+         2-Column Voices Grid & Authenticated Audio Preview Player
+         ===================================================================== */
+      function normalizeVoice(item, idx) {
+        const id = String(item.id ?? item.voice_id ?? `voice_${idx}`);
+        const name = String(item.name ?? item.label ?? id);
+        const hasPreview = item.has_preview === true || Boolean(item.preview_url);
+        return { id, name, hasPreview };
+      }
+
+      function avatarColorFor(seed) {
+        let hash = 0;
+        for (let i = 0; i < seed.length; i++) {
+          hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+        }
+        return AVATAR_COLORS[hash % AVATAR_COLORS.length];
+      }
+
+      async function fetchVoices(preferredId = null) {
+        if (!API_BASE_URL) {
+          state.voices = [];
+          state.allowUpload = false;
+          state.voicesLoading = false;
+          els.cloneCard.hidden = true;
+          renderVoices();
+          return;
+        }
+
+        state.voicesLoading = true;
+        els.refreshVoicesBtn.disabled = true;
+        renderVoices();
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+        try {
+          const res = await apiFetch("/api/voices", {
+            method: "GET",
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          clearTimeout(timeoutId);
+          if (!res.ok) throw new Error("Voices failed");
+          const data = await readJsonSafe(res);
+          const list = Array.isArray(data)
+            ? data
+            : Array.isArray(data.voices)
+            ? data.voices
+            : [];
+
+          state.voices = list.map(normalizeVoice);
+          state.allowUpload = Boolean(data && data.allow_upload === true);
+
+          if (preferredId && state.voices.some((v) => v.id === preferredId)) {
+            state.selectedVoiceId = preferredId;
+          } else if (
+            !state.selectedVoiceId ||
+            !state.voices.some((v) => v.id === state.selectedVoiceId)
+          ) {
+            state.selectedVoiceId = state.voices.length > 0 ? state.voices[0].id : null;
+          }
+        } catch (_) {
+          clearTimeout(timeoutId);
+          state.voices = [];
+          state.allowUpload = false;
+        } finally {
+          state.voicesLoading = false;
+          els.refreshVoicesBtn.disabled = false;
+          els.cloneCard.hidden = !state.allowUpload;
+          renderVoices();
+        }
+      }
+
+      function stopVoicePreview() {
+        if (state.previewAbort) {
+          state.previewAbort.abort();
+          state.previewAbort = null;
+        }
+        try {
+          state.previewAudio.pause();
+          state.previewAudio.currentTime = 0;
+        } catch (_) {
+          // ignore
+        }
+        if (state.previewObjectUrl) {
+          URL.revokeObjectURL(state.previewObjectUrl);
+          state.previewObjectUrl = null;
+        }
+        state.previewVoiceId = null;
+        state.previewStatus = "idle";
+        updatePreviewButtons();
+      }
+
+      async function toggleVoicePreview(voiceId) {
+        hapticImpact("light");
+        if (state.previewVoiceId === voiceId && state.previewStatus !== "idle") {
+          stopVoicePreview();
+          return;
+        }
+
+        stopVoicePreview();
+        state.previewVoiceId = voiceId;
+        state.previewStatus = "loading";
+        updatePreviewButtons();
+
+        const controller = new AbortController();
+        state.previewAbort = controller;
+
+        try {
+          const res = await apiFetch(`/api/voices/${encodeURIComponent(voiceId)}/preview`, {
+            method: "GET",
+            signal: controller.signal,
+          });
+          if (!res.ok) throw new Error("Preview unavailable");
+          const blob = await res.blob();
+          if (controller.signal.aborted) return;
+
+          const url = URL.createObjectURL(blob);
+          state.previewObjectUrl = url;
+          state.previewAudio.src = url;
+          await state.previewAudio.play();
+          state.previewStatus = "playing";
+          updatePreviewButtons();
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          stopVoicePreview();
+          showToast("Не удалось воспроизвести пример голоса", "warn");
+          hapticNotify("error");
+        } finally {
+          if (state.previewAbort === controller) {
+            state.previewAbort = null;
+          }
+        }
+      }
+
+      function updatePreviewButtons() {
+        const buttons = els.voicesContainer.querySelectorAll(".preview-btn");
+        buttons.forEach((btn) => {
+          const vid = btn.dataset.previewId;
+          const isCurrent = vid === state.previewVoiceId;
+          const st = isCurrent ? state.previewStatus : "idle";
+          btn.setAttribute("data-state", st);
+          btn.textContent = "";
+
+          if (st === "loading") {
+            const sp = document.createElement("span");
+            sp.className = "mini-spinner";
+            sp.setAttribute("aria-hidden", "true");
+            btn.appendChild(sp);
+            btn.setAttribute("aria-label", "Загрузка примера");
+          } else if (st === "playing") {
+            btn.textContent = "⏹";
+            btn.setAttribute("aria-label", "Остановить пример");
+          } else {
+            btn.textContent = "▶";
+            btn.setAttribute("aria-label", "Прослушать пример голоса");
+          }
+        });
+      }
+
+      function renderVoices() {
+        const container = els.voicesContainer;
+        container.textContent = "";
+
+        if (state.voicesLoading) {
+          const skel = document.createElement("div");
+          skel.className = "skeleton-grid";
+          for (let i = 0; i < 4; i++) {
+            const box = document.createElement("div");
+            box.className = "skeleton-box";
+            skel.appendChild(box);
+          }
+          container.appendChild(skel);
+          return;
+        }
+
+        if (state.voices.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "voices-empty";
+          const title = document.createElement("strong");
+          const desc = document.createElement("span");
+          if (state.healthState === "offline") {
+            title.textContent = "Голоса появятся, когда студия проснётся";
+            desc.textContent = "Сервер озвучки сейчас недоступен.";
+          } else {
+            title.textContent = "Список голосов пока пуст";
+            desc.textContent = state.allowUpload
+              ? "Загрузи или запиши свой голос ниже."
+              : "Попробуй обновить список чуть позже.";
+          }
+          empty.append(title, desc);
+          container.appendChild(empty);
+          return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "voice-grid";
+        grid.setAttribute("role", "radiogroup");
+        grid.setAttribute("aria-label", "Доступные голоса");
+
+        for (const voice of state.voices) {
+          const isSelected = voice.id === state.selectedVoiceId;
+          const card = document.createElement("div");
+          card.className = "voice-card";
+          card.setAttribute("role", "radio");
+          card.setAttribute("tabindex", "0");
+          card.setAttribute("aria-checked", String(isSelected));
+          card.dataset.voiceId = voice.id;
+
+          const selectVoice = () => {
+            hapticImpact("light");
+            state.selectedVoiceId = voice.id;
+            renderVoices();
+          };
+
+          card.addEventListener("click", selectVoice);
+          card.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectVoice();
+            }
+          });
+
+          const avatar = document.createElement("span");
+          avatar.className = "voice-avatar";
+          avatar.style.backgroundColor = avatarColorFor(voice.id);
+          avatar.textContent = voice.name.trim().charAt(0).toUpperCase() || "V";
+
+          const meta = document.createElement("div");
+          meta.className = "voice-meta";
+          const nameEl = document.createElement("span");
+          nameEl.className = "voice-name";
+          nameEl.textContent = voice.name;
+          const subEl = document.createElement("span");
+          subEl.className = "voice-status-line";
+          subEl.textContent = isSelected ? "Выбран" : "Нажми для выбора";
+          meta.append(nameEl, subEl);
+
+          card.append(avatar, meta);
+
+          if (voice.hasPreview) {
+            const pBtn = document.createElement("button");
+            pBtn.type = "button";
+            pBtn.className = "preview-btn";
+            pBtn.dataset.previewId = voice.id;
+            pBtn.setAttribute("data-state", "idle");
+            pBtn.textContent = "▶";
+            pBtn.setAttribute("aria-label", `Прослушать голос ${voice.name}`);
+            pBtn.addEventListener("click", (event) => {
+              event.stopPropagation();
+              toggleVoicePreview(voice.id);
+            });
+            card.appendChild(pBtn);
+          }
+
+          grid.appendChild(card);
+        }
+
+        container.appendChild(grid);
+        updatePreviewButtons();
+      }
+
+      /* =====================================================================
+         Custom Voice Cloning Accordion (File Upload / 16s Mic Recorder)
+         ===================================================================== */
+      function toggleCloneCard() {
+        hapticImpact("light");
+        const expanded = els.cloneToggleBtn.getAttribute("aria-expanded") === "true";
+        els.cloneToggleBtn.setAttribute("aria-expanded", String(!expanded));
+        els.cloneBody.hidden = expanded;
+      }
+
+      function setSelectedAudio(file) {
+        clearSelectedAudio();
+        if (!file) return;
+        state.selectedAudioFile = file;
+        state.selectedAudioUrl = URL.createObjectURL(file);
+        els.audioFileName.textContent = file.name || "voice.ogg";
+        els.audioFileSize.textContent = formatBytes(file.size);
+        els.audioPreviewPlayer.src = state.selectedAudioUrl;
+        els.audioPreview.hidden = false;
+        els.uploadVoiceSubmitBtn.disabled = false;
+      }
+
+      function clearSelectedAudio() {
+        if (state.selectedAudioUrl) {
+          URL.revokeObjectURL(state.selectedAudioUrl);
+          state.selectedAudioUrl = null;
+        }
+        state.selectedAudioFile = null;
+        els.audioPreviewPlayer.removeAttribute("src");
+        els.audioPreview.hidden = true;
+        els.voiceFileInput.value = "";
+        els.uploadVoiceSubmitBtn.disabled = true;
+      }
+
+      function pickRecorderMimeType() {
+        if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) return "";
+        const list = [
+          "audio/ogg;codecs=opus",
+          "audio/webm;codecs=opus",
+          "audio/mp4",
+          "audio/webm",
+        ];
+        return list.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+      }
+
+      function extensionForMime(mime) {
+        if (mime.includes("ogg")) return "ogg";
+        if (mime.includes("mp4")) return "m4a";
+        if (mime.includes("wav")) return "wav";
+        return "webm";
+      }
+
+      async function toggleRecording() {
+        hapticImpact("light");
+        if (state.isRecording) {
+          stopRecording();
+          return;
+        }
+        if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+          showToast("Запись с микрофона недоступна — загрузи аудиофайл", "warn");
+          hapticNotify("error");
+          return;
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.recStream = stream;
+          state.recChunks = [];
+          const mimeType = pickRecorderMimeType();
+          const recorder = mimeType
+            ? new MediaRecorder(stream, { mimeType })
+            : new MediaRecorder(stream);
+          state.recorder = recorder;
+
+          recorder.addEventListener("dataavailable", (e) => {
+            if (e.data && e.data.size > 0) state.recChunks.push(e.data);
+          });
+          recorder.addEventListener("stop", () => {
+            const actualMime = recorder.mimeType || mimeType || "audio/webm";
+            const blob = new Blob(state.recChunks, { type: actualMime });
+            if (blob.size > 0) {
+              const ext = extensionForMime(actualMime);
+              const stamp = new Date().toISOString().slice(11, 19).replace(/:/g, "-");
+              setSelectedAudio(new File([blob], `mic_${stamp}.${ext}`, { type: actualMime }));
+              hapticNotify("success");
+            }
+            cleanupRecorder();
+          });
+
+          recorder.start(120);
+          state.isRecording = true;
+          state.recStartMs = performance.now();
+          els.recordBtn.classList.add("is-recording");
+          els.recordBtnLabel.textContent = "⏹ Стоп";
+          els.recorderPanel.hidden = false;
+          els.recorderTimer.textContent = `${MAX_RECORD_SECONDS.toFixed(1)}с`;
+          els.recorderProgress.style.transform = "scaleX(0)";
+
+          state.recTimerId = setInterval(() => {
+            const elapsed = (performance.now() - state.recStartMs) / 1000;
+            const remain = Math.max(0, MAX_RECORD_SECONDS - elapsed);
+            const ratio = Math.min(1, elapsed / MAX_RECORD_SECONDS);
+            els.recorderTimer.textContent = `${remain.toFixed(1)}с`;
+            els.recorderProgress.style.transform = `scaleX(${ratio.toFixed(4)})`;
+            if (elapsed >= MAX_RECORD_SECONDS) stopRecording();
+          }, 70);
+        } catch (err) {
+          cleanupRecorder();
+          showToast(
+            err && err.name === "NotAllowedError"
+              ? "Нет доступа к микрофону. Разреши запись в настройках."
+              : "Не удалось начать запись",
+            "error"
+          );
+          hapticNotify("error");
+        }
+      }
+
+      function stopRecording() {
+        if (state.recorder && state.recorder.state !== "inactive") {
+          try {
+            state.recorder.stop();
+          } catch (_) {
+            cleanupRecorder();
+          }
+        } else {
+          cleanupRecorder();
+        }
+      }
+
+      function cleanupRecorder() {
+        state.isRecording = false;
+        if (state.recTimerId) {
+          clearInterval(state.recTimerId);
+          state.recTimerId = null;
+        }
+        if (state.recStream) {
+          state.recStream.getTracks().forEach((t) => t.stop());
+          state.recStream = null;
+        }
+        state.recorder = null;
+        els.recordBtn.classList.remove("is-recording");
+        els.recordBtnLabel.textContent = "🎤 Записать (16с)";
+        els.recorderPanel.hidden = true;
+      }
+
+      async function handleUploadVoice() {
+        hapticImpact("light");
+        if (!state.selectedAudioFile || state.isUploadingVoice) return;
+
+        state.isUploadingVoice = true;
+        setButtonSpinner(
+          els.uploadVoiceSubmitBtn,
+          els.uploadVoiceSubmitLabel,
+          true,
+          "Загрузка образца…",
+          "Сохранить и выбрать голос"
+        );
+
+        try {
+          const fd = new FormData();
+          fd.append("file", state.selectedAudioFile, state.selectedAudioFile.name);
+          const customName = els.voiceNameInput.value.trim();
+          if (customName) fd.append("name", customName);
+
+          const res = await apiFetch("/api/voices/upload", {
+            method: "POST",
+            body: fd,
+          });
+          const data = await readJsonSafe(res);
+          if (!res.ok || data.ok === false) {
+            throw new Error(friendlyError(null, data, res));
+          }
+
+          const newId = String(
+            data.voice_id ?? data.id ?? data.voice?.id ?? data.voice?.voice_id ?? ""
+          );
+
+          els.voiceNameInput.value = "";
+          clearSelectedAudio();
+          els.cloneToggleBtn.setAttribute("aria-expanded", "false");
+          els.cloneBody.hidden = true;
+
+          hapticNotify("success");
+          showToast("✅ Новый голос добавлен и выбран!", "success");
+          await fetchVoices(newId || null);
+        } catch (err) {
+          hapticNotify("error");
+          showToast(friendlyError(err), "error");
+        } finally {
+          state.isUploadingVoice = false;
+          setButtonSpinner(
+            els.uploadVoiceSubmitBtn,
+            els.uploadVoiceSubmitLabel,
+            false,
+            "Загрузка образца…",
+            "Сохранить и выбрать голос"
+          );
+          els.uploadVoiceSubmitBtn.disabled = !state.selectedAudioFile;
+        }
+      }
+
+      /* =====================================================================
+         Aggressive Smart Pause Formatter ("✨ Расставить паузы")
+         ===================================================================== */
+      function formatTextWithAggressivePauses(input) {
+        let text = String(input || "")
+          .replace(/\r\n/g, "\n")
+          .replace(/[ \t]+/g, " ")
+          .replace(/\n{3,}/g, "\n\n")
+          .trim();
+
+        if (!text) return "";
+
+        // 1. Clean noisy repeated punctuation
+        text = text
+          .replace(/(\?!|\!\?){2,}/g, "?!")
+          .replace(/([!?])\1+/g, "$1")
+          .replace(/\.{4,}/g, "...")
+          .replace(/,{2,}/g, ",")
+          .replace(/…+/g, "...");
+
+        // 2. Normalize spacing around punctuation
+        text = text
+          .replace(/\s+([,.!?;:])/g, "$1")
+          .replace(/([,;:])([^\s\n.!?])/g, "$1 $2")
+          .replace(/([.!?])([^\s\n.!?»"')\]])/g, "$1 $2")
+          .replace(/\.\.\.([^\s\n.!?»"')\]])/g, "... $1");
+
+        // 3. Insert expressive ellipses before high-impact turning conjunctions
+        const strongConjunctions =
+          "(?<![,.!?;:—–\\-\\n])\\s+(?=(?:потому что|и тогда|а потом|но ведь|однако|поэтому|зато|ведь|хотя|но|but|however|because|therefore|suddenly|meanwhile)(?=[\\s,.!?;:]|$))";
+        text = text.replace(new RegExp(strongConjunctions, "giu"), "... ");
+
+        // 4. Insert commas before softer clause conjunctions inside long unpunctuated stretches
+        const softConjunctions =
+          "(?<=[\\p{L}0-9]{2,})\\s+(?=(?:чтобы|когда|если|прич[её]м|который|которая|которые|или|а|while|although|unless)(?=[\\s,.!?;:]|$))";
+        text = text.replace(new RegExp(softConjunctions, "giu"), (match, offset, full) => {
+          const before = full.slice(Math.max(0, offset - 32), offset);
+          // Avoid splitting right after another comma/ellipsis/start
+          if (/[,.;:!?—–]$/.test(before.trim())) return match;
+          const words = before.trim().split(/\s+/).filter(Boolean);
+          return words.length >= 3 ? ", " : match;
+        });
+
+        // 5. Split overly long run-on sentences (>115 chars without sentence break)
+        const lines = text.split("\n");
+        const formattedLines = lines.map((line) => {
+          const trimmed = line.trim();
+          if (!trimmed) return "";
+          const parts = trimmed.split(/(?<=[.!?])\s+(?!\.\.)/);
+          const out = [];
+          for (const sentence of parts) {
+            if (sentence.length <= 115) {
+              out.push(sentence);
+              continue;
+            }
+            const clauses = sentence.split(/,\s+/);
+            let buffer = "";
+            for (const clause of clauses) {
+              const candidate = buffer ? `${buffer}, ${clause}` : clause;
+              if (candidate.length > 95 && buffer.length >= 35) {
+                const cleanBuf = buffer.replace(/[,;:\s]+$/, "");
+                out.push(/[.!?]$/.test(cleanBuf) ? cleanBuf : `${cleanBuf}.`);
+                buffer = clause.charAt(0).toUpperCase() + clause.slice(1);
+              } else {
+                buffer = candidate;
+              }
+            }
+            if (buffer) out.push(buffer);
+          }
+          return out.join(" ");
+        });
+
+        text = formattedLines.join("\n");
+
+        // 6. Final idempotent cleanup of adjacent punctuation artifacts
+        text = text
+          .replace(/,\s*\.\.\./g, "...")
+          .replace(/\.\.\.\s*,/g, "...")
+          .replace(/\.\s*\.\.\./g, "...")
+          .replace(/([!?])\s*\.\.\./g, "$1")
+          .replace(/\.{4,}/g, "...")
+          .replace(/,\s*\./g, ".")
+          .replace(/[ \t]{2,}/g, " ")
+          .replace(/\n /g, "\n")
+          .trim();
+
+        // Capitalize first letter of each sentence / paragraph (keep lowercase after mid-sentence ellipses)
+        text = text.replace(
+          /(^|\n\s*|(?<!\.\.)[.!?]\s+)([\p{Ll}])/gu,
+          (_, prefix, ch) => prefix + ch.toUpperCase()
+        );
+
+        if (text && !/[.!?…]$/.test(text)) {
+          text += ".";
+        }
+
+        return text;
+      }
+
+      function handleAutoPause() {
+        hapticImpact("light");
+        const original = els.ttsTextInput.value;
+        if (!original.trim()) return;
+
+        const formatted = formatTextWithAggressivePauses(original);
+        if (formatted === original) {
+          showToast("Текст уже отлично размечен", "info");
+          return;
+        }
+
+        state.previousTextBeforePause = original;
+        els.ttsTextInput.value = formatted;
+        els.undoPauseBtn.hidden = false;
+        updateTextAndEta();
+        hapticNotify("success");
+        showToast("✨ Паузы и интонация расставлены", "success");
+      }
+
+      function handleUndoPause() {
+        hapticImpact("light");
+        if (state.previousTextBeforePause === null) return;
+        els.ttsTextInput.value = state.previousTextBeforePause;
+        state.previousTextBeforePause = null;
+        els.undoPauseBtn.hidden = true;
+        updateTextAndEta();
+      }
+
+      /* =====================================================================
+         Dynamic Character Counter & GTX 1660 Super ETA Estimator
+         ===================================================================== */
+      function estimateGenerationSeconds(charCount, steps) {
+        if (charCount <= 0) return Math.round(6 * Math.pow(steps / 24, 0.85));
+        const estSpeechSec = Math.max(2, charCount / 14);
+        const stepMultiplier = Math.pow(steps / 24, 1.08);
+        const modelOverheadSec = 4.5 + steps * 0.14;
+        const inferenceSec = estSpeechSec * 1.45 * stepMultiplier;
+        return Math.max(5, Math.round(modelOverheadSec + inferenceSec));
+      }
+
+      function formatEta(totalSeconds) {
+        if (totalSeconds < 60) {
+          const rounded =
+            totalSeconds <= 12
+              ? Math.max(5, totalSeconds)
+              : Math.round(totalSeconds / 5) * 5;
+          return `~${rounded} сек`;
+        }
+        const mins = Math.floor(totalSeconds / 60);
+        const rem = Math.round((totalSeconds % 60) / 10) * 10;
+        if (rem >= 60) return `~${mins + 1} мин`;
+        if (rem > 0) return `~${mins} мин ${rem} сек`;
+        return `~${mins} мин`;
+      }
+
+      function updateEta() {
+        const len = els.ttsTextInput.value.trim().length;
+        const sec = estimateGenerationSeconds(len, state.selectedStep);
+        const stepObj = DIFFUSION_STEPS.find((s) => s.value === state.selectedStep);
+        els.etaBadge.textContent = formatEta(sec);
+        els.etaBadge.classList.toggle("is-long", sec >= 90);
+        els.etaCaption.textContent = `Оценка времени на ${state.gpuName} · ${state.selectedStep} ${pluralSteps(
+          state.selectedStep
+        )} (${stepObj ? stepObj.label : ""})`;
+      }
+
+      function updateTextAndEta() {
+        const len = els.ttsTextInput.value.length;
+        els.charCounter.textContent = `${len} / ${RECOMMENDED_TEXT_LIMIT}`;
+        const over = len > RECOMMENDED_TEXT_LIMIT;
+        els.charCounter.classList.toggle("is-warn", over);
+        els.charWarning.hidden = !over;
+        els.autoPauseBtn.disabled = els.ttsTextInput.value.trim().length === 0;
+        updateEta();
+      }
+
+      function renderStepsSelector() {
+        els.stepsGrid.textContent = "";
+        for (const step of DIFFUSION_STEPS) {
+          const isSelected = step.value === state.selectedStep;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "step-btn";
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", String(isSelected));
+
+          const val = document.createElement("span");
+          val.className = "step-val";
+          val.textContent = String(step.value);
+
+          const label = document.createElement("span");
+          label.className = "step-label";
+          label.textContent = step.label;
+
+          btn.append(val, label);
+          btn.addEventListener("click", () => {
+            hapticImpact("light");
+            state.selectedStep = step.value;
+            renderStepsSelector();
+            updateEta();
+          });
+
+          els.stepsGrid.appendChild(btn);
+        }
+      }
+
+      /* =====================================================================
+         TTS Submit (POST /api/tts)
+         ===================================================================== */
+      async function handleGenerateTts() {
+        hapticImpact("light");
+        if (state.isGeneratingTts) return;
+
+        if (state.healthState === "offline") {
+          showBanner(
+            els.ttsBanner,
+            els.ttsBannerTitle,
+            els.ttsBannerDesc,
+            "warn",
+            "😴 Сервер озвучки сейчас отдыхает",
+            "Попробуй зайти позже!"
+          );
+          showToast("😴 Студия сейчас спит. Попробуй позже!", "warn");
+          hapticNotify("error");
+          return;
+        }
+
+        const text = els.ttsTextInput.value.trim();
+        if (!state.selectedVoiceId) {
+          showToast("Сначала выбери голос", "warn");
+          hapticNotify("error");
+          return;
+        }
+        if (!text) {
+          showToast("Введи текст для озвучки", "warn");
+          els.ttsTextInput.focus();
+          hapticNotify("error");
+          return;
+        }
+
+        state.isGeneratingTts = true;
+        els.ttsBanner.hidden = true;
+        syncPrimaryButton();
+
+        try {
+          const res = await apiFetch("/api/tts", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              voice_id: state.selectedVoiceId,
+              text,
+              num_step: state.selectedStep,
+            }),
+          });
+          const data = await readJsonSafe(res);
+          if (!res.ok || data.ok === false) {
+            throw new Error(friendlyError(null, data, res));
+          }
+
+          hapticNotify("success");
+          showToast("✅ Голосовое отправлено тебе в чат!", "success", 4200);
+          showBanner(
+            els.ttsBanner,
+            els.ttsBannerTitle,
+            els.ttsBannerDesc,
+            "success",
+            "✅ Голосовое отправлено тебе в чат!",
+            "Проверь переписку с ботом."
+          );
+        } catch (err) {
+          const msg = friendlyError(err);
+          hapticNotify("error");
+          showToast(msg, "error", 4000);
+          showBanner(
+            els.ttsBanner,
+            els.ttsBannerTitle,
+            els.ttsBannerDesc,
+            "error",
+            "Не удалось озвучить текст",
+            msg
+          );
+        } finally {
+          state.isGeneratingTts = false;
+          syncPrimaryButton();
+        }
+      }
+
+      /* =====================================================================
+         Tab 2: Media Downloader (POST /api/download)
+         ===================================================================== */
+      function renderFormatSelector() {
+        els.formatGrid.textContent = "";
+        for (const fmt of MEDIA_FORMATS) {
+          const isSelected = fmt.value === state.selectedFormat;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "format-card";
+          btn.setAttribute("role", "radio");
+          btn.setAttribute("aria-checked", String(isSelected));
+
+          const emoji = document.createElement("span");
+          emoji.setAttribute("aria-hidden", "true");
+          emoji.textContent = fmt.emoji;
+
+          const label = document.createElement("span");
+          label.textContent = fmt.label;
+
+          btn.append(emoji, label);
+          btn.addEventListener("click", () => {
+            hapticImpact("light");
+            state.selectedFormat = fmt.value;
+            renderFormatSelector();
+          });
+
+          els.formatGrid.appendChild(btn);
+        }
+      }
+
+      function detectPlatform(url) {
+        const lower = url.toLowerCase();
+        if (lower.includes("tiktok.com")) return "TikTok";
+        if (lower.includes("youtube.com") || lower.includes("youtu.be")) return "YouTube";
+        if (lower.includes("instagram.com") || lower.includes("instagr.am")) return "Instagram";
+        if (lower.includes("pinterest.") || lower.includes("pin.it")) return "Pinterest";
+        return "";
+      }
+
+      function updateUrlUi() {
+        const val = els.mediaUrlInput.value.trim();
+        els.clearUrlBtn.hidden = val.length === 0;
+        const platform = detectPlatform(val);
+        els.platformHint.textContent = "";
+        if (platform) {
+          els.platformHint.append(document.createTextNode("Распознана ссылка: "));
+          const strong = document.createElement("strong");
+          strong.textContent = platform;
+          els.platformHint.appendChild(strong);
+        } else {
+          els.platformHint.textContent = "Поддержка: TikTok · YouTube · Instagram · Pinterest";
+        }
+      }
+
+      async function handlePasteUrl() {
+        hapticImpact("light");
+        try {
+          if (navigator.clipboard?.readText) {
+            const text = await navigator.clipboard.readText();
+            if (text && text.trim()) {
+              els.mediaUrlInput.value = text.trim();
+              updateUrlUi();
+              hapticNotify("success");
+              return;
+            }
+          }
+          showToast("Буфер обмена пуст — вставь ссылку вручную", "warn");
+        } catch (_) {
+          showToast("Доступ к буферу закрыт — вставь ссылку вручную", "warn");
+          els.mediaUrlInput.focus();
+        }
+      }
+
+      async function handleDownload() {
+        hapticImpact("light");
+        if (state.isDownloading) return;
+
+        if (state.healthState === "offline") {
+          showBanner(
+            els.downloadBanner,
+            els.downloadBannerTitle,
+            els.downloadBannerDesc,
+            "warn",
+            "😴 Сервер сейчас отдыхает",
+            "Попробуй зайти позже!"
+          );
+          showToast("😴 Студия сейчас спит. Попробуй позже!", "warn");
+          hapticNotify("error");
+          return;
+        }
+
+        const rawUrl = els.mediaUrlInput.value.trim();
+        if (!rawUrl) {
+          showToast("Вставь ссылку на видео или пост", "warn");
+          els.mediaUrlInput.focus();
+          hapticNotify("error");
+          return;
+        }
+        try {
+          const parsed = new URL(rawUrl);
+          if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+            throw new Error("Invalid URL");
+          }
+        } catch (_) {
+          showToast("Проверь ссылку (должна начинаться с https://)", "warn");
+          hapticNotify("error");
+          return;
+        }
+
+        const fmt = MEDIA_FORMATS.find((f) => f.value === state.selectedFormat) || MEDIA_FORMATS[0];
+        state.isDownloading = true;
+        els.downloadBanner.hidden = true;
+        syncPrimaryButton();
+
+        try {
+          const res = await apiFetch("/api/download", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              url: rawUrl,
+              format: state.selectedFormat,
+            }),
+          });
+          const data = await readJsonSafe(res);
+          if (!res.ok || data.ok === false) {
+            throw new Error(friendlyError(null, data, res));
+          }
+
+          const message =
+            (typeof data.message === "string" && data.message.trim()) ||
+            `Файл (${fmt.label}) поставлен в очередь и скоро придёт в чат с ботом.`;
+
+          hapticNotify("success");
+          showToast("✅ Запрос на скачивание отправлен!", "success");
+          showBanner(
+            els.downloadBanner,
+            els.downloadBannerTitle,
+            els.downloadBannerDesc,
+            "success",
+            "✅ Файл уже готовится",
+            message
+          );
+        } catch (err) {
+          const msg = friendlyError(err);
+          hapticNotify("error");
+          showToast(msg, "error");
+          showBanner(
+            els.downloadBanner,
+            els.downloadBannerTitle,
+            els.downloadBannerDesc,
+            "error",
+            "Не удалось скачать медиа",
+            msg
+          );
+        } finally {
+          state.isDownloading = false;
+          syncPrimaryButton();
+        }
+      }
+
+      /* =====================================================================
+         Settings Modal (Admin or Offline Manual Override)
+         ===================================================================== */
+      function openSettingsModal() {
+        els.apiUrlInput.value = API_BASE_URL;
+        els.settingsStatus.textContent = "";
+        els.settingsStatus.removeAttribute("data-type");
+        els.settingsModal.hidden = false;
+        setTimeout(() => els.apiUrlInput.focus(), 40);
+      }
+
+      function closeSettingsModal() {
+        els.settingsModal.hidden = true;
+      }
+
+      async function handleSaveApiUrl() {
+        hapticImpact("light");
+        let normalized = "";
+        try {
+          normalized = normalizeBaseUrl(els.apiUrlInput.value);
+          if (!normalized) throw new Error("Empty");
+        } catch (_) {
+          els.settingsStatus.setAttribute("data-type", "err");
+          els.settingsStatus.textContent = "Укажи корректный URL (https://...)";
+          hapticNotify("error");
+          return;
+        }
+
+        API_BASE_URL = normalized;
+        try {
+          localStorage.setItem(STORAGE_KEY_API, normalized);
+        } catch (_) {
+          // ignore
+        }
+
+        els.apiUrlInput.value = normalized;
+        els.settingsStatus.removeAttribute("data-type");
+        els.settingsStatus.textContent = "Проверяем подключение…";
+
+        const ok = await checkHealth(false);
+        await fetchVoices(state.selectedVoiceId);
+
+        if (ok) {
+          els.settingsStatus.setAttribute("data-type", "ok");
+          els.settingsStatus.textContent = `Подключено! (${state.gpuName})`;
+          hapticNotify("success");
+          showToast("✅ Студия подключена", "success");
+          setTimeout(closeSettingsModal, 550);
+        } else {
+          els.settingsStatus.setAttribute("data-type", "warn");
+          els.settingsStatus.textContent = "Адрес сохранён, но студия сейчас спит.";
+        }
+      }
+
+      function handleClearApiUrl() {
+        hapticImpact("light");
+        API_BASE_URL = "";
+        try {
+          localStorage.removeItem(STORAGE_KEY_API);
+        } catch (_) {
+          // ignore
+        }
+        els.apiUrlInput.value = "";
+        els.settingsStatus.setAttribute("data-type", "warn");
+        els.settingsStatus.textContent = "Адрес очищен.";
+        checkHealth(false);
+        fetchVoices();
+      }
+
+      /* =====================================================================
+         Event Wiring & Bootstrap
+         ===================================================================== */
+      function bindEvents() {
+        els.tabTts.addEventListener("click", () => switchTab("tts"));
+        els.tabMedia.addEventListener("click", () => switchTab("media"));
+
+        els.healthBadge.addEventListener("click", () => {
+          hapticImpact("light");
+          checkHealth(false);
+        });
+        els.sleepRetryBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          checkHealth(false);
+        });
+        els.sleepConfigBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          openSettingsModal();
+        });
+        els.openSettingsBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          openSettingsModal();
+        });
+
+        els.refreshVoicesBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          fetchVoices(state.selectedVoiceId);
+        });
+
+        state.previewAudio.addEventListener("ended", stopVoicePreview);
+        state.previewAudio.addEventListener("error", () => {
+          if (state.previewStatus !== "idle") {
+            stopVoicePreview();
+            showToast("Не удалось воспроизвести пример", "warn");
+          }
+        });
+
+        els.cloneToggleBtn.addEventListener("click", toggleCloneCard);
+        els.uploadTriggerBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          els.voiceFileInput.click();
+        });
+        els.voiceFileInput.addEventListener("change", (event) => {
+          const file = event.target.files && event.target.files[0];
+          if (file) {
+            if (state.isRecording) stopRecording();
+            setSelectedAudio(file);
+          }
+        });
+        els.recordBtn.addEventListener("click", toggleRecording);
+        els.clearAudioBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          clearSelectedAudio();
+        });
+        els.uploadVoiceSubmitBtn.addEventListener("click", handleUploadVoice);
+
+        els.ttsTextInput.addEventListener("input", () => {
+          if (state.previousTextBeforePause !== null) {
+            state.previousTextBeforePause = null;
+            els.undoPauseBtn.hidden = true;
+          }
+          updateTextAndEta();
+        });
+        els.autoPauseBtn.addEventListener("click", handleAutoPause);
+        els.undoPauseBtn.addEventListener("click", handleUndoPause);
+
+        els.dismissTtsBannerBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          els.ttsBanner.hidden = true;
+        });
+
+        els.mediaUrlInput.addEventListener("input", updateUrlUi);
+        els.clearUrlBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          els.mediaUrlInput.value = "";
+          updateUrlUi();
+          els.mediaUrlInput.focus();
+        });
+        els.pasteUrlBtn.addEventListener("click", handlePasteUrl);
+        els.dismissDownloadBannerBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          els.downloadBanner.hidden = true;
+        });
+
+        els.fallbackCtaBtn.addEventListener("click", handlePrimaryAction);
+
+        els.closeSettingsBtn.addEventListener("click", () => {
+          hapticImpact("light");
+          closeSettingsModal();
+        });
+        els.settingsModal.addEventListener("click", (event) => {
+          if (event.target === els.settingsModal) closeSettingsModal();
+        });
+        els.saveApiUrlBtn.addEventListener("click", handleSaveApiUrl);
+        els.clearApiUrlBtn.addEventListener("click", handleClearApiUrl);
+        els.apiUrlInput.addEventListener("keydown", (event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            handleSaveApiUrl();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && !els.settingsModal.hidden) {
+            closeSettingsModal();
+          }
+        });
+
+        window.addEventListener("beforeunload", () => {
+          stopVoicePreview();
+          if (state.isRecording) stopRecording();
+          clearSelectedAudio();
+          if (state.pollIntervalId) clearInterval(state.pollIntervalId);
+        });
+      }
+
+      function boot() {
+        initTelegram();
+        renderStepsSelector();
+        renderFormatSelector();
+        updateTextAndEta();
+        updateUrlUi();
+        updateGearVisibility();
+        syncPrimaryButton();
+        bindEvents();
+
+        checkHealth(false);
+        startHealthPolling();
+        fetchVoices();
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
